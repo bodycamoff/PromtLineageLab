@@ -1,0 +1,78 @@
+{
+  "$defs": {
+    "DatasetRow": {
+      "properties": {
+        "passage": {
+          "title": "Passage",
+          "type": "string"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "answer": {
+          "title": "Answer",
+          "type": "string"
+        },
+        "candidate_answers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Candidate Answers",
+          "type": "array"
+        },
+        "candidates": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Candidates",
+          "type": "array"
+        },
+        "meta": {
+          "additionalProperties": true,
+          "title": "Meta",
+          "type": "object"
+        }
+      },
+      "required": [
+        "passage",
+        "question",
+        "answer"
+      ],
+      "title": "DatasetRow",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "task_type": {
+      "enum": [
+        "yes_no_qa",
+        "rte",
+        "extractive_qa",
+        "argument_relation"
+      ],
+      "title": "Task Type",
+      "type": "string"
+    },
+    "rows": {
+      "items": {
+        "$ref": "#/$defs/DatasetRow"
+      },
+      "minItems": 1,
+      "title": "Rows",
+      "type": "array"
+    }
+  },
+  "required": [
+    "task_type",
+    "rows"
+  ],
+  "title": "DatasetDocument",
+  "type": "object"
+}

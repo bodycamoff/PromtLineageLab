@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prompt Lineage Lab MVP</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Prompt Lineage Lab</h1>
+      <p>Alpha MVP: dataset → prompt → optimization/manual chain → metrics → JSON → Neo4j lineage</p>
+    </div>
+    <div id="health" class="health">Проверка статуса...</div>
+  </header>
+
+  <main class="layout">
+    <section class="card">
+      <h2>1. Набор данных</h2>
+      <a class="open-converter" href="/datasets">Открыть конвертер 2.0 →</a>
+      <details class="legacy-import"><summary>Быстрая загрузка по схеме 1.0</summary>
+      <p class="muted">CSV, TSV, JSONL и JSON. Поддерживаются <code>passage/question/answer</code>, TERRa <code>premise/hypothesis/label</code>, RuCoS-like JSON <code>passage/qas/answers</code>.</p>
+      <div class="row">
+        <input id="dataset-file" type="file" accept=".csv,.tsv,.json,.jsonl" />
+        <details id="column-settings">
+          <summary>Настроить столбцы и тип задачи</summary>
+          <p class="small">Оставьте поля пустыми для автоопределения или укажите три заголовка из файла.</p>
+          <label for="map-passage">Текст или довод</label><input id="map-passage" placeholder="довод">
+          <label for="map-question">Вопрос, гипотеза или тезис</label><input id="map-question" placeholder="тезис">
+          <label for="map-answer">Ответ или метка</label><input id="map-answer" placeholder="связь">
+          <label for="upload-task">Задача в файле</label>
+          <select id="upload-task">
+            <option value="">Определить автоматически</option>
+            <option value="argument_relation">Связь довода и тезиса</option>
+            <option value="extractive_qa">Извлечение ответа</option>
+            <option value="rte">Логическое следование</option>
+            <option value="yes_no_qa">Ответ да или нет</option>
+          </select>
+        </details>
+        <button id="upload-dataset">Загрузить</button>
+      </div>
+      </details>
+      <label>Выбранный датасет</label>
+      <select id="dataset-select"></select>
+      <div id="dataset-info" class="small"></div>
+      <a id="export-dataset" hidden download>Скачать набор в едином формате JSON</a>
+    </section>
+
+    <section class="card wide">
+      <h2>2. Prompt + запуск эксперимента</h2>
+      <div class="grid2">
+        <div>
+          <label>Модель</label>
+          <input id="model" value="t-tech/T-lite-it-2.1:q4_K_M" />
+        </div>
+        <div>
+          <label>Тип задачи</label>
+          <select id="task-type">
+            <option value="classification" disabled>Классификация · 2.0</option>
+            <option value="text" disabled>Текстовый ответ · 2.0</option>
+            <option value="structured" disabled>JSON · 2.0</option>
+            <option value="argument_relation">Аргументация · support / attack / neutral</option>
+            <option value="extractive_qa">extractive_qa / RuCoS: ответ-спан, EM/F1</option>
+            <option value="rte">rte / TERRa: entailment/not_entailment</option>
+            <option value="yes_no_qa">yes_no_qa / DaNetQA: yes/no</option>
+          </select>
+        </div>
+        <div>
+          <label>Оптимизатор</label>
+          <select id="optimizer">
+            <option value="dspy_bootstrap">DSPy BootstrapFewShot: real optimizer</option>
+            <option value="dspy_copro">DSPy COPRO: real prompt search</option>
+            <option value="dspy_gepa">DSPy GEPA: real reflective evolution</option>
+            <option value="manual_evolution">manual_evolution: alpha visible mutations</option>
+            <option value="none">none: только baseline</option>
+          </select>
+        </div>
+        <div>
+          <label>Размеры выборок · train / dev / test</label>
+          <div class="triple">
+            <input id="train-size" type="number" min="0" value="4" title="train" />
+            <input id="dev-size" type="number" min="1" value="4" title="dev" />
+            <input id="test-size" type="number" min="0" value="4" title="test" />
+          </div>
+        </div>
+        <div>
+          <label>Температура / лимит токенов / бюджет GEPA</label>
+          <div class="triple">
+            <input id="temperature" type="number" step="0.1" min="0" max="2" value="0" />
+            <input id="max-tokens" type="number" min="1" max="512" value="96" />
+            <input id="max-metric-calls" type="number" min="1" max="10000" value="80" />
+          </div>
+        </div>
+        <div><label for="random-seed">Seed разбиения</label><input id="random-seed" type="number" value="42"></div>
+      </div>
+
+      <div class="prompt-toolbar">
+        <button id="fill-weak" type="button">Вставить weak baseline</button>
+        <button id="fill-expert" type="button">Expert для выбранной задачи</button>
+        <button id="fill-rucos" type="button">Expert RuCoS</button>
+        <button id="fill-terra" type="button">Expert TERRa</button>
+      </div>
+
+      <label>Role</label>
+      <textarea id="prompt-role" rows="2"></textarea>
+      <label>Instruction</label>
+      <textarea id="prompt-instruction" rows="3"></textarea>
+      <label>Context</label>
+      <textarea id="prompt-context" rows="2"></textarea>
+      <label>Constraints</label>
+      <textarea id="prompt-constraints" rows="4"></textarea>
+      <label>Output format</label>
+      <textarea id="prompt-format" rows="2"></textarea>
+
+      <div class="row end">
+        <label class="checkbox"><input id="sync-neo4j" type="checkbox" checked /> sync Neo4j</label>
+        <button id="run-experiment" class="primary">Запустить эксперимент / оптимизировать</button>
+      </div>
+    </section>
+
+    <section class="card wide">
+      <h2>3. Запуски</h2>
+      <div class="row end"><button id="refresh-experiments">Обновить</button></div>
+      <div class="table-wrap"><table id="experiments-table"></table></div>
+    </section>
+
+    <section class="card wide">
+      <h2>4. Результаты и история версий</h2>
+      <p id="run-protocol" class="muted"></p>
+      <div id="experiment-summary" class="summary-grid"></div>
+      <div class="graph-layout">
+        <div>
+          <svg id="lineage-graph" viewBox="0 0 900 420" role="img"></svg>
+          <p class="muted">Кликни на узел. В правой панели можно создать ручную дочернюю версию промпта A -> B -> C.</p>
+        </div>
+        <aside id="node-details" class="details">Выбери эксперимент и узел графа.</aside>
+      </div>
+      <h3>Lineage table</h3>
+      <div class="table-wrap"><table id="lineage-table"></table></div>
+      <h3>Error samples</h3>
+      <div class="table-wrap"><table id="errors-table"></table></div>
+      <details>
+        <summary>Raw JSON</summary>
+        <pre id="raw-json"></pre>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <span>Prompt Lineage Lab MVP · локальный монолит для ВКР alpha-прототипа</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

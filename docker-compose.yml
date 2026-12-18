@@ -1,0 +1,35 @@
+name: prompt-lineage-lab
+services:
+  app:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:${LAB_PORT:-8080}:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      PROMPTLAB_CONTAINER: "true"
+      OLLAMA_BASE_URL: "${LAB_OLLAMA_URL:-http://host.docker.internal:11434}"
+      OLLAMA_MODEL: "${OLLAMA_MODEL:-t-tech/T-lite-it-2.1:q4_K_M}"
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_PASSWORD: "${LAB_NEO4J_PASSWORD:-}"
+      PROMPTLAB_SYNC_NEO4J: "${LAB_ENABLE_NEO4J:-false}"
+    volumes:
+      - lab_data:/app/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+
+  neo4j:
+    profiles: [graph]
+    image: neo4j:5.26-community
+    environment:
+      NEO4J_AUTH: "neo4j/${LAB_NEO4J_PASSWORD:-}"
+      NEO4J_server_memory_heap_initial__size: 256m
+      NEO4J_server_memory_heap_max__size: 512m
+    volumes:
+      - graph_data:/data
+
+volumes:
+  lab_data:
+  graph_data:

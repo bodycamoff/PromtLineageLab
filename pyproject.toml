@@ -1,0 +1,5 @@
+[project]
+name = "prompt-lineage-mvp-dspy"
+version = "0.5.0"
+description = "Alpha monolith for prompt lineage experiments with real DSPy optimization, Ollama and Neo4j"
+requires-python = ">=3.10"

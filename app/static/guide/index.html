@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>От таблицы до эксперимента · Prompt Lineage Lab</title>
+<style>
+:root{color-scheme:light;--ink:#142e39;--muted:#44616c;--accent:#086c57;--line:#d6e3e2}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f5f8f8;font:16px/1.55 system-ui,"Segoe UI",sans-serif}
+main,header>div{width:min(840px,93%);margin:auto}header{background:white;border-bottom:1px solid var(--line)}
+header>div,nav,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px}header>div{justify-content:space-between;padding:15px 0}
+a{color:var(--accent);font-weight:650;text-underline-offset:3px}header strong{letter-spacing:-.5px}em{color:var(--accent);font-style:normal}
+main{padding:32px 0 54px}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.1;letter-spacing:-.04em}
+h2{font-size:1.38rem;line-height:1.25;letter-spacing:-.025em}h3{font-size:1rem;margin-top:18px}small,nav{color:var(--muted);font-size:.9rem}
+section{background:white;border:1px solid var(--line);border-radius:16px;margin-top:18px;padding:clamp(16px,4vw,27px);scroll-margin-top:12px}
+section>:last-child,li:last-child{margin-bottom:0}ol,ul{padding-left:24px}li{padding-left:4px;margin-bottom:8px}li::marker{font-weight:700;color:var(--accent)}
+.kicker{font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-size:.75rem;margin-bottom:9px}
+.btn{border-radius:9px;color:white;background:var(--accent);text-decoration:none;padding:9px 15px;font-size:.92rem;display:inline-block}
+code{font: .91em/1.45 Consolas,monospace;background:#f0f4f6;border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:.94rem;margin:12px 0}th,td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:.85rem}th:first-child,td:first-child{padding-left:0}.scroller{overflow:auto}
+.check,blockquote{background:#ebf8f2;border-radius:10px;padding:12px 15px;margin:14px 0}
+blockquote{background:#f2f5fa;border-left:3px solid #687d9b;border-radius:2px 10px 10px 2px;user-select:all}
+details{border-top:1px solid var(--line);padding-top:12px;margin-top:16px}summary{cursor:pointer;font-weight:650;color:var(--accent)}
+details p{margin-top:10px}.answer{padding:12px 16px;background:#fff6e3;border-radius:10px}.inline{font-size:.93rem}
+@media(max-width:540px){body{font-size:15px}header>div{gap:6px}td,th{padding:6px}nav{gap:7px 15px}table{font-size:.88rem}main{padding-top:20px}}
+@media print{body{background:white;font-size:10.5pt}header,nav,.btn{display:none}main{width:100%;padding:0}section{border:0;padding:0;margin-top:15pt}h1{font-size:22pt}h2,h3{break-after:avoid}tr,li,.check,blockquote{break-inside:avoid}td,th{padding:4pt}a{color:inherit}details{display:block}}
+</style></head>
+<body>
+<header><div><strong>Prompt Lineage <em>Lab</em></strong><a href="/datasets" target="_blank" rel="noopener">Открыть мастер ↗</a></div></header>
+<main>
+<p class="kicker">Практикум · 10 минут · без вызова модели</p>
+<h1>От таблицы до эксперимента</h1>
+<p>Ты ставишь задачу, показываешь примеры и решаешь, как проверить ответ. Мастер переводит разные таблицы в единый формат. Потом одну и ту же задачу можно дать модели с разными инструкциями.</p>
+<nav><a href="#start">Готовый пример</a><a href="#own">Свой CSV</a><a href="#tasks">Виды задач</a><a href="#study">Как исследовать</a></nav>
+<section id="start">
+<p class="kicker">01 · Справа в мастере</p>
+<h2>Попробуй на отзывах</h2>
+<p>Представь отзыв «Батарея держит весь день, я доволен». Модель должна вернуть <code>positive</code>. Текст отзыва — <b>вход</b>. Правильная метка, с которой мы сравним ответ, — <b>эталон</b>. Инструкция, текст и возможные примеры вместе образуют <b>промпт</b>.</p>
+<ol>
+<li>В блоке «Готовый пример» выбери «Тональность отзывов · 15 строк» и нажми «Открыть с настройками».</li>
+<li>Проверь роли столбцов. Текст отзыва поступает на вход модели, метка тональности нужна для проверки ответа.</li>
+<li>Нажми «Настроить задачу», затем «Проверить данные». Сверь входные данные и эталон.</li>
+</ol>
+<p class="check">Для проверки таблицы модель и API-ключ не нужны.</p>
+</section>
+<section id="own">
+<p class="kicker">02 · Слева в мастере</p>
+<h2>Придумай задачу для службы поддержки</h2>
+<p>Кому передать сообщение клиента — технической поддержке или специалисту по тарифам? В учебной таблице восемь обращений. Мы заранее отметили технические проблемы кодом <b>0</b>, вопросы о стоимости кодом <b>1</b>.</p>
+<div class="row"><a class="btn" href="tickets.csv" download>Скачать tickets.csv</a><small>8 строк · UTF-8 · вымышленные данные</small></div>
+<ol>
+<li>Нажми слева <b>Выбрать файл</b> и укажи скачанный CSV. Справа выбирать задачу не требуется.</li>
+<li>Назначь роли вручную. Незнакомые заголовки мастер сначала относит к метаданным.</li>
+</ol>
+<div class="scroller"><table><thead><tr><th>Столбец</th><th>Роль</th><th>Для чего</th></tr></thead>
+<tbody>
+<tr><td><code>ticket_no</code></td><td>ID записи</td><td>Найти конкретную строку в результатах</td></tr>
+<tr><td><code>message</code></td><td>Вход модели</td><td>В «Название входа» впиши «обращение». Тип «Текст»</td></tr>
+<tr><td><code>category</code></td><td>Эталон</td><td>Проверить ответ модели</td></tr>
+<tr><td><code>dialog</code></td><td>Группа</td><td>Сохранить сообщения одного диалога вместе</td></tr>
+<tr><td><code>part</code></td><td>Выборка</td><td>Использовать готовое деление строк</td></tr>
+<tr><td><code>channel</code></td><td>Метаданные</td><td>Запомнить канал для анализа ошибок</td></tr>
+</tbody></table></div>
+<ol start="3">
+<li>Нажми <b>Настроить задачу</b>. Сначала выбери тип <b>Классификация</b>, затем <b>Macro-F1</b>. После смены типа проверь, что инструкция подходит. Назови датасет «Обращения», оставь язык <code>ru</code>. Вставь инструкцию из блока ниже.</li>
+</ol>
+<blockquote>Определи тип обращения. Для технической проблемы верни «сбой», для вопроса о цене или подписке верни «тариф». Ответь одним словом без кавычек.</blockquote>
+<ol start="4">
+<li>В «Метки классов» замени <b>0 → сбой</b> и <b>1 → тариф</b>. Поле «Допустимые классы через запятую» оставь пустым. Нажми <b>Проверить данные</b>.</li>
+</ol>
+<p class="check"><b>Проверь себя.</b> В A01 модель получает «Приложение вылетает при входе». Эталон — «сбой». В метаданных — «чат». В выборках 4 / 2 / 2 строки. Нажми <b>Скачать настройки</b>, чтобы повторить разметку на файле с теми же заголовками.</p>
+<details><summary>Бонус · Как проверить, что мастер ловит ошибку?</summary>
+<p>Скачай <a href="tickets_wrong_split.csv" download>таблицу с ошибкой</a>. Вернись к «Источнику», выбери этот CSV, на шаге «Столбцы» нажми «Загрузить настройки» и укажи сохранённый JSON. Дойди до проверки.</p>
+<p>Мастер должен отклонить файл. Два сообщения D1 попали в train и dev. Если модель уже видела часть диалога, проверка может переоценить её способность отвечать на новые обращения. Исправление — вернуть A02 в train.</p></details>
+<details><summary>Как сделать совсем свой датасет?</summary>
+<p>Начни с таблицы в UTF-8. Одна строка — один пример. Достаточно входа и эталона, например <code>text</code> и <code>label</code>. Сделай несколько разных примеров каждого класса. Однотипные записи одного документа свяжи через <code>group_id</code>. Лишним полям назначь «Пропустить».</p>
+<p>Можно загрузить CSV, TSV, JSON или JSONL. Если нет столбца выборки, задай проценты на шаге 3. Оставь хотя бы одну строку dev. Seed задаёт воспроизводимое перемешивание. Для отдельных файлов раскрой пункт под зоной загрузки. Нужны одинаковые столбцы без split, файл dev и хотя бы один из train или test.</p>
+<p>«Скачать настройки» сохраняет правила преобразования. «Скачать JSON» после сохранения выгружает весь датасет формата 2.0. При повторном импорте готового JSON 2.0 мастер сразу переходит к проверке.</p>
+</details>
+</section>
+<section id="tasks">
+<p class="kicker">03 · Выбор задачи</p>
+<h2>Что должна вернуть модель?</h2>
+<p>Тему придумываешь ты. Тип задачи определяет форму ответа и способ выставить оценку. Один и тот же текст можно использовать по-разному.</p>
+<p class="answer">«Купил билет в Томск на 15 мая за 900 рублей»</p>
+<div class="scroller"><table><thead><tr><th>Тип в мастере</th><th>Задание и ответ</th><th>Метрики</th></tr></thead>
+<tbody>
+<tr><td>Классификация</td><td>Выбери «транспорт» или «еда» → <b>транспорт</b></td><td>Accuracy, Macro-F1</td></tr>
+<tr><td>Извлечение ответа</td><td>Скопируй город назначения → <b>Томск</b></td><td>Token-F1, Exact Match</td></tr>
+<tr><td>Текстовый ответ</td><td>Запиши дату в формате ДД.ММ → <b>15.05</b></td><td>Exact Match, Token-F1</td></tr>
+<tr><td>Структурированный JSON</td><td>Извлеки город и цену → <code>{"город":"Томск","цена":900}</code></td><td>JSON Exact Match</td></tr>
+</tbody></table></div>
+<p>Если из четырёх вариантов надо вернуть A, B, C или D, это тоже классификация. Сам вопрос и все варианты должны входить в промпт. Для поиска фрагмента попробуй пример «Извлечение ответа».</p>
+<details><summary>Как читать метрики без формул?</summary>
+<p><b>Accuracy</b> — доля верных ответов. Восемь из десяти дают 0,8. Для классификации верни одну метку. Фраза «Я думаю, это тариф» может быть засчитана как неизвестный класс.</p>
+<p><b>Macro-F1</b> даёт каждому классу одинаковый вес. Для каждого учитывается, как часто модель права, когда выбирает этот класс, и какую часть настоящих примеров класса она нашла. Удобно, когда одна категория встречается редко.</p>
+<p><b>Exact Match</b> проверяет совпадение текста после нормализации. <b>Token-F1</b> учитывает частичное совпадение слов. Если эталон «Нижний Новгород», а ответ «Новгород», Exact Match равен 0, Token-F1 примерно 0,67.</p>
+<p><b>JSON Exact Match</b> сравнивает разобранный объект или массив. У объекта порядок ключей не важен. В массиве важен порядок элементов.</p></details>
+<p class="inline"><b>Граница возможностей.</b> Для оценки нужны заранее известные правильные ответы. Красивый пересказ или удачную шутку совпадением слов оценить трудно. Для таких задач понадобится другой критерий качества.</p>
+</section>
+<section id="study">
+<p class="kicker">04 · Исследование</p>
+<h2>Что меняется, если показать примеры?</h2>
+<p>Модель можно представить функцией. Она получает инструкцию и данные, возвращает ответ. Мы меняем инструкцию или примеры в промпте. Веса модели остаются прежними. DSPy помогает собрать и сравнить такие варианты.</p>
+<ul>
+<li><b>Train</b> — задачи с решениями, по которым оптимизатор подбирает примеры и правки.</li>
+<li><b>Dev</b> — проверочные вопросы для сравнения версий. На них выбираем вариант.</li>
+<li><b>Test</b> — отложенные вопросы для финальной проверки. Если постоянно подбирать по ним промпт, оценка станет слишком оптимистичной.</li>
+</ul>
+<p>На исследовательском этапе можно указать 0% test и держать финальные данные отдельно. Если test загружен в набор, приложение оценивает на нём версии при запуске. </p>
+<h3>Как сравнить ответы?</h3>
+<p>В <a href="/">экспериментах</a> открой завершённый запуск. В разделе «Версии» выбери исходный промпт и результат оптимизации. В «Ответах» проверь, какие ошибки исправлены и в каких случаях модель потеряла правильный ответ.</p>
+<details><summary>Как самому запустить эксперимент?</summary>
+<p>Сохрани учебный набор → <b>К эксперименту</b>. Проверь исходную инструкцию, выбери «Ollama · локально», установленную модель и метод «Без оптимизации». Для этого шага Ollama должна быть включена. Только когда захочешь получить ответы, нажми «Запустить эксперимент».</p>
+<p>Затем создай ещё один запуск на том же датасете. Сохрани модель, исходный промпт, температуру и лимит токенов. Измени только метод. Для первого сравнения двух методов DSPy попробуй BootstrapFewShot и COPRO. У них один способ передачи промпта в модель. «Без оптимизации» вызывает Ollama напрямую, поэтому исходную оценку для DSPy лучше брать из v0 того же запуска.</p>
+<p><b>BootstrapFewShot</b> подбирает примеры. <b>COPRO</b> предлагает варианты инструкции и проверяет их. <b>GEPA</b> использует обратную связь по ошибкам. «Ручные варианты» проверяют заданные в коде правки. Кандидат может проиграть v0. Значок кубка означает выбор по dev.</p>
+<p>В учебном CSV всего две строки dev. Один ответ меняет Accuracy на 50 процентных пунктов. Используй его для знакомства с интерфейсом.</p></details>
+</section>
+<p style="margin:22px 0"><a href="/datasets" target="_blank" rel="noopener">Открыть мастер ↗</a> · <a href="#start">Вернуться к первому шагу</a></p>
+</main></body></html>

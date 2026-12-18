@@ -1,0 +1,461 @@
+{
+  "$defs": {
+    "Example": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "minProperties": 1,
+          "propertyNames": {
+            "minLength": 1
+          },
+          "title": "Inputs",
+          "type": "object"
+        },
+        "references": {
+          "items": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "minItems": 1,
+          "title": "References",
+          "type": "array"
+        },
+        "split": {
+          "enum": [
+            "train",
+            "dev",
+            "test"
+          ],
+          "title": "Split",
+          "type": "string"
+        },
+        "group": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Group"
+        },
+        "metadata": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Metadata",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "inputs",
+        "references",
+        "split"
+      ],
+      "title": "Example",
+      "type": "object"
+    },
+    "InputField": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "default": "string",
+          "enum": [
+            "string",
+            "number",
+            "boolean",
+            "json"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "title": "InputField",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "Metrics": {
+      "additionalProperties": false,
+      "properties": {
+        "primary": {
+          "enum": [
+            "accuracy",
+            "macro_f1",
+            "exact_match",
+            "token_f1",
+            "json_exact"
+          ],
+          "title": "Primary",
+          "type": "string"
+        },
+        "secondary": {
+          "items": {
+            "enum": [
+              "accuracy",
+              "macro_f1",
+              "exact_match",
+              "token_f1",
+              "json_exact"
+            ],
+            "type": "string"
+          },
+          "title": "Secondary",
+          "type": "array"
+        }
+      },
+      "required": [
+        "primary"
+      ],
+      "title": "Metrics",
+      "type": "object"
+    },
+    "Output": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "categorical",
+            "string",
+            "json"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "labels": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Labels",
+          "type": "array"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "Output",
+      "type": "object"
+    },
+    "Task": {
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "properties": {
+            "type": {
+              "const": "classification"
+            },
+            "output": {
+              "properties": {
+                "type": {
+                  "const": "categorical"
+                },
+                "labels": {
+                  "minItems": 2,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "labels"
+              ]
+            },
+            "metrics": {
+              "properties": {
+                "primary": {
+                  "enum": [
+                    "accuracy",
+                    "macro_f1"
+                  ]
+                },
+                "secondary": {
+                  "items": {
+                    "enum": [
+                      "accuracy",
+                      "macro_f1"
+                    ]
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "extractive_qa"
+            },
+            "output": {
+              "properties": {
+                "type": {
+                  "const": "string"
+                },
+                "labels": {
+                  "maxItems": 0
+                }
+              }
+            },
+            "metrics": {
+              "properties": {
+                "primary": {
+                  "enum": [
+                    "token_f1",
+                    "exact_match"
+                  ]
+                },
+                "secondary": {
+                  "items": {
+                    "enum": [
+                      "token_f1",
+                      "exact_match"
+                    ]
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "text"
+            },
+            "output": {
+              "properties": {
+                "type": {
+                  "const": "string"
+                },
+                "labels": {
+                  "maxItems": 0
+                }
+              }
+            },
+            "metrics": {
+              "properties": {
+                "primary": {
+                  "enum": [
+                    "exact_match",
+                    "token_f1"
+                  ]
+                },
+                "secondary": {
+                  "items": {
+                    "enum": [
+                      "exact_match",
+                      "token_f1"
+                    ]
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "structured"
+            },
+            "output": {
+              "properties": {
+                "type": {
+                  "const": "json"
+                },
+                "labels": {
+                  "maxItems": 0
+                }
+              }
+            },
+            "metrics": {
+              "properties": {
+                "primary": {
+                  "enum": [
+                    "json_exact"
+                  ]
+                },
+                "secondary": {
+                  "items": {
+                    "enum": [
+                      "json_exact"
+                    ]
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "classification",
+            "extractive_qa",
+            "text",
+            "structured"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "description": {
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "$ref": "#/$defs/InputField"
+          },
+          "minProperties": 1,
+          "propertyNames": {
+            "minLength": 1
+          },
+          "title": "Inputs",
+          "type": "object"
+        },
+        "output": {
+          "$ref": "#/$defs/Output"
+        },
+        "metrics": {
+          "$ref": "#/$defs/Metrics"
+        }
+      },
+      "required": [
+        "type",
+        "description",
+        "inputs",
+        "output",
+        "metrics"
+      ],
+      "title": "Task",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "properties": {
+        "examples": {
+          "contains": {
+            "properties": {
+              "split": {
+                "const": "dev"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "else": {
+    "properties": {
+      "examples": {
+        "items": {
+          "properties": {
+            "references": {
+              "items": {
+                "minLength": 1,
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "task": {
+        "properties": {
+          "type": {
+            "const": "structured"
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "name": {
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "language": {
+      "default": "ru",
+      "minLength": 1,
+      "title": "Language",
+      "type": "string"
+    },
+    "task": {
+      "$ref": "#/$defs/Task"
+    },
+    "examples": {
+      "items": {
+        "$ref": "#/$defs/Example"
+      },
+      "minItems": 1,
+      "title": "Examples",
+      "type": "array"
+    },
+    "split_seed": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Split Seed"
+    }
+  },
+  "required": [
+    "schema_version",
+    "name",
+    "task",
+    "examples"
+  ],
+  "then": {
+    "properties": {
+      "examples": {
+        "items": {
+          "properties": {
+            "references": {
+              "items": {
+                "type": [
+                  "object",
+                  "array"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "DatasetV2",
+  "type": "object"
+}

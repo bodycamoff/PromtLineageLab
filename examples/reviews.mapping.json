@@ -1,0 +1,45 @@
+{
+  "name": "reviews",
+  "language": "ru",
+  "kind": "classification",
+  "description": "Определи тональность отзыва. Верни только один класс.",
+  "primary": "accuracy",
+  "columns": [
+    {
+      "source": "id",
+      "role": "id",
+      "name": "id",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "source": "отзыв",
+      "role": "input",
+      "name": "отзыв",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "source": "тональность",
+      "role": "reference",
+      "name": "тональность",
+      "type": "string",
+      "description": ""
+    },
+    {
+      "source": "источник",
+      "role": "metadata",
+      "name": "источник",
+      "type": "string",
+      "description": ""
+    }
+  ],
+  "labels": [],
+  "aliases": {},
+  "percentages": [
+    60,
+    20,
+    20
+  ],
+  "seed": 42
+}

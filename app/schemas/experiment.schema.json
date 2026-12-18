@@ -1,0 +1,85 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PromptLineageExperimentMvp",
+  "type": "object",
+  "required": ["schema_version", "experiment_id", "run_id", "timestamp", "status", "config", "results", "lineage_tree"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "experiment_id": {"type": "string"},
+    "run_id": {"type": "string"},
+    "timestamp": {"type": "string"},
+    "status": {"type": "string", "enum": ["queued", "running", "succeeded", "failed"]},
+    "progress_message": {"type": "string"},
+    "error": {"type": ["string", "null"]},
+    "config": {
+      "type": "object",
+      "required": ["dataset_id", "model", "optimizer", "prompt"],
+      "properties": {
+        "dataset_id": {"type": "string"},
+        "provider": {"enum": ["ollama", "openrouter"]},
+        "cloud_max_requests": {"type": "integer", "minimum": 1, "maximum": 1000},
+        "model": {"type": "string"},
+        "optimizer": {"type": "string"},
+        "train_size": {"type": "integer", "minimum": 0},
+        "dev_size": {"type": "integer", "minimum": 1},
+        "test_size": {"type": "integer", "minimum": 0},
+        "temperature": {"type": "number"},
+        "max_tokens": {"type": "integer"},
+        "prompt": {"$ref": "#/$defs/prompt_components"}
+      }
+    },
+    "dataset": {"type": ["object", "null"]},
+    "results": {"type": "object"},
+    "lineage_tree": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/prompt_version"}
+    },
+    "raw_samples": {"type": "object"},
+    "significance_tests": {"type": "object"}
+  },
+  "$defs": {
+    "prompt_components": {
+      "type": "object",
+      "required": ["instruction"],
+      "properties": {
+        "role": {"type": "string"},
+        "instruction": {"type": "string"},
+        "context": {"type": "string"},
+        "constraints": {"type": "string"},
+        "output_format": {"type": "string"},
+        "few_shot_examples": {"type": "array"}
+      }
+    },
+    "prediction_sample": {
+      "type": "object",
+      "required": ["question", "gold", "predicted", "parsed_pred", "correct"],
+      "properties": {
+        "passage": {"type": "string"},
+        "question": {"type": "string"},
+        "gold": {"type": "string"},
+        "predicted": {"type": "string"},
+        "parsed_pred": {"type": "string"},
+        "correct": {"type": "boolean"},
+        "latency_ms": {"type": "number"}
+      }
+    },
+    "prompt_version": {
+      "type": "object",
+      "required": ["node_id", "generation", "mutation_operator", "mutation_reason", "prompt_text", "components", "metrics"],
+      "properties": {
+        "node_id": {"type": "string"},
+        "parent_id": {"type": ["string", "null"]},
+        "generation": {"type": "integer"},
+        "mutation_operator": {"type": "string"},
+        "mutation_reason": {"type": "string"},
+        "prompt_text": {"type": "string"},
+        "components": {"$ref": "#/$defs/prompt_components"},
+        "metrics": {"type": "object"},
+        "evaluation_summary": {"type": "object"},
+        "execution_feedback": {"type": "string"},
+        "correct_predictions": {"type": "array", "items": {"$ref": "#/$defs/prediction_sample"}},
+        "error_samples": {"type": "array", "items": {"$ref": "#/$defs/prediction_sample"}}
+      }
+    }
+  }
+}
